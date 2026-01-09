@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 const Footer = () => (
-  <footer className="bg-white text-black py-10  relative">
+  <footer className="bg-white text-black py-10  relative shadow-md border-t">
     <div className="max-w-6xl mx-auto px-4">
       <div className="flex flex-col md:flex-row  justify-between items-center md:items-start mb-5 md:mb-0">
         <div className="flex flex-col items-center space-x-2 mb-5">
