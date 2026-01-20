@@ -3,58 +3,33 @@
 import React, { useState } from "react";
 import CategorySelector from "../sub/CategorySelector";
 import ProductCard from "../sub/ProductCard";
+import { useProducts } from "../../hooks/useProducts";
 
 const categories = ["All", "Men", "Women", "Oversized", "Regular"];
 
-const mockProducts = [
-  {
-    id: "1",
-    name: "Adidas CoreFit T-Shirt",
-    description:
-      "Lorem ipsum dolor sit amet consectetur adipisicing elit lorem ipsum dolor sit.",
-    price: 39.9,
-    image:
-      "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=300&h=300&fit=crop&crop=center",
-    sizes: ["S", "M", "L", "XL"],
-    colors: ["#6B7280", "#8B5CF6", "#10B981"],
-  },
-  {
-    id: "2",
-    name: "Puma Ultra Warm Zip",
-    description:
-      "Lorem ipsum dolor sit amet consectetur adipisicing elit lorem ipsum dolor sit.",
-    price: 59.9,
-    image:
-      "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=300&h=300&fit=crop&crop=center",
-    sizes: ["S", "M", "L", "XL"],
-    colors: ["#6B7280", "#10B981"],
-  },
-  {
-    id: "3",
-    name: "Nike Air Essentials Reflective",
-    description:
-      "Lorem ipsum dolor sit amet consectetur adipisicing elit lorem ipsum dolor sit.",
-    price: 89.9,
-    image:
-      "https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=300&h=300&fit=crop&crop=center",
-    sizes: ["S", "M", "L", "XL"],
-    colors: ["#10B981", "#FFFFFF"],
-  },
-  {
-    id: "4",
-    name: "Nike Dri Flex T-Shirt",
-    description:
-      "Lorem ipsum dolor sit amet consectetur adipisicing elit lorem ipsum dolor sit.",
-    price: 29.9,
-    image:
-      "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=300&h=300&fit=crop&crop=center",
-    sizes: ["S", "M", "L", "XL"],
-    colors: ["#F3F4F6", "#FFC0CB"],
-  },
-];
-
 const Products = () => {
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [currentPage, setCurrentPage] = useState(1);
+  const { data, isLoading, error } = useProducts("cmg3c4ami0000yifzis1a8ub7", currentPage);
+
+  if (isLoading) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="text-center">Loading products...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="text-center text-red-500">Error loading products</div>
+      </div>
+    );
+  }
+
+  const products = data?.data || [];
+  const totalPages = Math.ceil((data?.total || 0) / (data?.limit || 10));
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -67,10 +42,32 @@ const Products = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {mockProducts.map((product) => (
+        {products.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
       </div>
+
+      {totalPages > 1 && (
+        <div className="flex justify-center mt-8 gap-2">
+          <button
+            onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+            disabled={currentPage === 1}
+            className="px-4 py-2 border rounded disabled:opacity-50"
+          >
+            Previous
+          </button>
+          <span className="px-4 py-2">
+            Page {currentPage} of {totalPages}
+          </span>
+          <button
+            onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+            disabled={currentPage === totalPages}
+            className="px-4 py-2 border rounded disabled:opacity-50"
+          >
+            Next
+          </button>
+        </div>
+      )}
     </div>
   );
 };
