@@ -20,6 +20,18 @@ export interface ProductCategory {
   name: string;
 }
 
+interface optionValue {
+  id: string;
+  position: number;
+  value: string;
+}
+
+export interface ProductOptions {
+  id: string;
+  name: string;
+  values: optionValue[];
+}
+
 export interface Product {
   id: string;
   storeId: string;
@@ -36,12 +48,28 @@ export interface Product {
   _count: {
     variants: number;
   };
+  options: ProductOptions[];
   // Legacy fields for compatibility
   name?: string;
   currency: string;
   minPrice?: number;
   sizes?: string[];
   colors?: string[];
+}
+
+export interface ProductVariant {
+  id: string;
+  price: number;
+  inStock: number;
+  sku: string;
+  optionValueMap: {
+    Size: string;
+    Color: string;
+  };
+}
+
+export interface ProductDetail extends Product {
+  variants: ProductVariant[];
 }
 
 export interface ProductsResponse {

@@ -10,7 +10,10 @@ const categories = ["All", "Men", "Women", "Oversized", "Regular"];
 const Products = () => {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [currentPage, setCurrentPage] = useState(1);
-  const { data, isLoading, error } = useProducts("cmg3c4ami0000yifzis1a8ub7", currentPage);
+  const { data, isLoading, error } = useProducts(
+    "cmg3c4ami0000yifzis1a8ub7",
+    currentPage,
+  );
 
   if (isLoading) {
     return (
@@ -43,14 +46,14 @@ const Products = () => {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {products.map((product) => (
-          <ProductCard key={product.id} product={product} />
+          <ProductCard key={product.id} product={product} storeSlug="default" />
         ))}
       </div>
 
       {totalPages > 1 && (
         <div className="flex justify-center mt-8 gap-2">
           <button
-            onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+            onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
             disabled={currentPage === 1}
             className="px-4 py-2 border rounded disabled:opacity-50"
           >
@@ -60,7 +63,9 @@ const Products = () => {
             Page {currentPage} of {totalPages}
           </span>
           <button
-            onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+            onClick={() =>
+              setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+            }
             disabled={currentPage === totalPages}
             className="px-4 py-2 border rounded disabled:opacity-50"
           >
