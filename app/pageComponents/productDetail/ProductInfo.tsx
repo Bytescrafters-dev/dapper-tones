@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -9,12 +8,15 @@ import { TiShoppingCart } from "react-icons/ti";
 import { ProductDetail } from "../../api/products/types";
 import VariantSelector from "./VariantSelector";
 import QuantitySelector from "./QuantitySelector";
+import { useCart } from "../../hooks/useCart";
 
 interface ProductInfoProps {
   product: ProductDetail;
+  storeSlug: string;
 }
 
-const ProductInfo: React.FC<ProductInfoProps> = ({ product }) => {
+const ProductInfo: React.FC<ProductInfoProps> = ({ product, storeSlug }) => {
+  const { addToCart, isPending, isError } = useCart();
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
   const [quantity, setQuantity] = useState(1);
@@ -40,14 +42,12 @@ const ProductInfo: React.FC<ProductInfoProps> = ({ product }) => {
   const isInStock = stock > 0;
 
   const handleAddToCart = () => {
-    if (!selectedSize || !selectedColor) {
-      alert("Please select size and color");
-      return;
-    }
-    // TODO: Implement add to cart functionality
-    console.log("Add to cart:", {
-      product: product.id,
-      variant: selectedVariant?.id,
+    if (!selectedVariant) return;
+    addToCart({
+      storeSlug,
+      variantId: selectedVariant.id,
+      productId: product.id,
+      currency: "AUD",
       quantity,
     });
   };
@@ -98,14 +98,23 @@ const ProductInfo: React.FC<ProductInfoProps> = ({ product }) => {
           <p className="text-sm text-gray-600">Stock: {stock} available</p>
         )}
 
+        {isError && (
+          <p className="text-sm text-red-500">
+            Failed to add to cart. Please try again.
+          </p>
+        )}
         <Button
           onClick={handleAddToCart}
-          disabled={!isInStock || !selectedSize || !selectedColor}
+          disabled={!isInStock || !selectedVariant || isPending}
           className="w-full text-white"
           size="lg"
         >
           <TiShoppingCart className="mr-2" />
-          {!isInStock ? "Out of Stock" : "Add to Cart"}
+          {isPending
+            ? "Adding..."
+            : !isInStock
+              ? "Out of Stock"
+              : "Add to Cart"}
         </Button>
       </div>
     </div>

@@ -55,7 +55,7 @@ export default function ProductDetailPage() {
           />
         </div>
         <div>
-          <ProductInfo product={product} />
+          <ProductInfo product={product} storeSlug={storeSlug} />
         </div>
       </div>
     </div>
