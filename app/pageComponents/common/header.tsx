@@ -1,14 +1,23 @@
 "use client";
 
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { TiShoppingCart } from "react-icons/ti";
 import { IoPersonCircleOutline } from "react-icons/io5";
 import { IoSearchOutline } from "react-icons/io5";
+import CartSheet from "./CartSheet";
+import { useGetCart } from "@/app/hooks/useCart";
+
+//configure store
+const STORE_SLUG = "default";
 
 const Header = () => {
   const pathname = usePathname();
+  const [cartOpen, setCartOpen] = useState(false);
+  const { data } = useGetCart(STORE_SLUG);
+  const count = data?.items.length ?? 0;
 
   return (
     <div
@@ -36,9 +45,20 @@ const Header = () => {
           />
         </div>
 
-        <button className="text-gray-900 hover:text-gray-600 transition-colors">
-          <TiShoppingCart size={28} />
+        <button
+          className="text-gray-900 hover:text-gray-600 transition-colors"
+          onClick={() => setCartOpen(true)}
+        >
+          <div className="relative">
+            <TiShoppingCart size={28} />
+            {count > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
+                {count > 9 ? "9+" : count}
+              </span>
+            )}
+          </div>
         </button>
+        <CartSheet open={cartOpen} onOpenChange={setCartOpen} />
 
         <button className="text-gray-900 hover:text-gray-600 transition-colors">
           <IoPersonCircleOutline size={28} />

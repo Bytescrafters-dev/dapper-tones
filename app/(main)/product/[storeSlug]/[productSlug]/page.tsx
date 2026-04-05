@@ -2,9 +2,9 @@
 
 import React from "react";
 import { useParams } from "next/navigation";
-import { useProductDetail } from "../../../hooks/useProductDetail";
-import ProductImageViewer from "../../../pageComponents/productDetail/ProductImageViewer";
-import ProductInfo from "../../../pageComponents/productDetail/ProductInfo";
+import { useProductDetail } from "../../../../hooks/useProductDetail";
+import ProductImageViewer from "../../../../pageComponents/productDetail/ProductImageViewer";
+import ProductInfo from "../../../../pageComponents/productDetail/ProductInfo";
 
 export default function ProductDetailPage() {
   const params = useParams();

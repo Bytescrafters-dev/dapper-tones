@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import Header from "./pageComponents/common/header";
-import Footer from "./pageComponents/common/footer";
 import QueryProvider from "./providers/QueryProvider";
 import { Toaster } from "sonner";
 
@@ -28,7 +26,7 @@ export default function RootLayout({
         <QueryProvider>
           <Toaster
             richColors
-            position="top-right"
+            position="bottom-right"
             style={{ zIndex: 9999 }}
             toastOptions={{
               classNames: {
@@ -36,9 +34,7 @@ export default function RootLayout({
               },
             }}
           />
-          <Header />
           {children}
-          <Footer />
         </QueryProvider>
       </body>
     </html>

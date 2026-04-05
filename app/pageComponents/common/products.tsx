@@ -34,6 +34,8 @@ const Products = () => {
   const products = data?.data || [];
   const totalPages = Math.ceil((data?.total || 0) / (data?.limit || 10));
 
+  //configure store
+
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mb-8">

@@ -61,6 +61,7 @@ export interface ProductVariant {
   id: string;
   price: number;
   inStock: number;
+  title: string;
   sku: string;
   optionValueMap: {
     Size: string;

@@ -1,5 +1,5 @@
-import Hero from "./pageComponents/common/hero";
-import Products from "./pageComponents/common/products";
+import Hero from "../pageComponents/common/hero";
+import Products from "../pageComponents/common/products";
 
 export default function Home() {
   return (

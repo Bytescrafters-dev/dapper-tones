@@ -16,7 +16,7 @@ interface ProductInfoProps {
 }
 
 const ProductInfo: React.FC<ProductInfoProps> = ({ product, storeSlug }) => {
-  const { addToCart, isPending, isError } = useCart();
+  const { addToCart, isPending, isError } = useCart(storeSlug);
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
   const [quantity, setQuantity] = useState(1);
