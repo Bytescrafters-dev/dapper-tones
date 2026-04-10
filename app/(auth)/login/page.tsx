@@ -1,4 +1,3 @@
-import { FileSliders } from "lucide-react";
 import { LoginForm } from "@/app/pageComponents/auth/login-form";
 import Image from "next/image";
 

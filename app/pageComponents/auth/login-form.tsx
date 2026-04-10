@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useRouter } from "next/navigation";
-//import { useLogin } from "@/hooks/auth/useLogin";
 import { Loader2Icon } from "lucide-react";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { AlertCircleIcon } from "lucide-react";
+import { useLogin } from "@/app/hooks/auth/useLogin";
 
 const schema = z.object({
   email: z.email(),
@@ -24,14 +24,14 @@ export const LoginForm = ({ nextPath = "/" }: { nextPath?: string }) => {
   const { register, handleSubmit } = useForm<Form>({
     resolver: zodResolver(schema),
   });
-  //const { login, error, loading } = useLogin();
+  const { login, error, loading } = useLogin("default");
 
   const onSubmit = async (values: Form) => {
-    // const success = await login(values);
-    // if (success) {
-    //   router.push(nextPath);
-    //   router.refresh();
-    // }
+    const success = await login(values);
+    if (success) {
+      router.push(nextPath);
+      router.refresh();
+    }
   };
 
   // Handle error message
@@ -66,7 +66,7 @@ export const LoginForm = ({ nextPath = "/" }: { nextPath?: string }) => {
           <Input id="password" type="password" {...register("password")} />
         </div>
         <Button type="submit" className="w-full" disabled={false}>
-          {false ? (
+          {loading ? (
             <>
               <Loader2Icon className="animate-spin" />
               Please wait
@@ -75,16 +75,16 @@ export const LoginForm = ({ nextPath = "/" }: { nextPath?: string }) => {
             "Login"
           )}
         </Button>
-        {/* {error && (
+        {error && (
           <Alert variant="destructive">
             <AlertCircleIcon />
             <AlertTitle>{error}</AlertTitle>
           </Alert>
-        )} */}
+        )}
       </div>
       <div className="text-center text-sm">
         Don&apos;t have an account?{" "}
-        <a href="#" className="underline underline-offset-4">
+        <a href="/signup" className="underline underline-offset-4">
           Sign up
         </a>
       </div>

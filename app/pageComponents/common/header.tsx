@@ -9,12 +9,21 @@ import { IoPersonCircleOutline } from "react-icons/io5";
 import { IoSearchOutline } from "react-icons/io5";
 import CartSheet from "./CartSheet";
 import { useGetCart } from "@/app/hooks/useCart";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useLogin } from "@/app/hooks/auth/useLogin";
+import { Button } from "@/components/ui/button";
 
 //configure store
 const STORE_SLUG = "default";
 
 const Header = () => {
   const pathname = usePathname();
+  const { logout } = useLogin("default");
   const [cartOpen, setCartOpen] = useState(false);
   const { data } = useGetCart(STORE_SLUG);
   const count = data?.items.length ?? 0;
@@ -60,9 +69,21 @@ const Header = () => {
         </button>
         <CartSheet open={cartOpen} onOpenChange={setCartOpen} />
 
-        <button className="text-gray-900 hover:text-gray-600 transition-colors">
-          <IoPersonCircleOutline size={28} />
-        </button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="text-gray-900 hover:text-gray-600 transition-colors">
+              <IoPersonCircleOutline size={28} />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem asChild>
+              <Link href="/account">Account</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Button onClick={logout}>Login</Button>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </div>
   );

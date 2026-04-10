@@ -11,7 +11,7 @@ const Products = () => {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [currentPage, setCurrentPage] = useState(1);
   const { data, isLoading, error } = useProducts(
-    "cmg3c4ami0000yifzis1a8ub7",
+    "cmnmng619000047yi2sc6n93h",
     currentPage,
   );
 
