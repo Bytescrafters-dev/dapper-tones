@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 
 export const POST = async (req: Request) => {
   const body = await req.json();
+  const incomingCookies = req.headers.get("cookie") ?? "";
 
   const { storeSlug, email, password } = body;
 
@@ -12,8 +13,10 @@ export const POST = async (req: Request) => {
       `${env.BACKEND_URL}/auth/store/${storeSlug}/login`,
       {
         method: "POST",
-        credentials: "include",
-        headers: { "content-type": "application/json" },
+        headers: {
+          "content-type": "application/json",
+          ...(incomingCookies ? { cookie: incomingCookies } : {}),
+        },
         body: JSON.stringify({ email, password }),
       },
     );

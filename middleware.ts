@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { env } from "@/lib/env";
 
 const JWT_COOKIE = env.JWT_COOKIE_NAME;
-const PROTECTED = ["/checkout"];
+const PROTECTED = ["/checkout", "/account"];
 
 export const middleware = (req: NextRequest) => {
   const path = req.nextUrl.pathname;

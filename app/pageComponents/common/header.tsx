@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useLogin } from "@/app/hooks/auth/useLogin";
 import { Button } from "@/components/ui/button";
+import { useProfile } from "@/app/hooks/useProfile";
 
 //configure store
 const STORE_SLUG = "default";
@@ -24,9 +25,12 @@ const STORE_SLUG = "default";
 const Header = () => {
   const pathname = usePathname();
   const { logout } = useLogin("default");
+  const { data: profile, isLoading, isError } = useProfile();
   const [cartOpen, setCartOpen] = useState(false);
   const { data } = useGetCart(STORE_SLUG);
   const count = data?.items.length ?? 0;
+
+  console.log("Profile", profile);
 
   return (
     <div
@@ -80,7 +84,11 @@ const Header = () => {
               <Link href="/account">Account</Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <Button onClick={logout}>Login</Button>
+              {profile ? (
+                <Button onClick={logout}>Logout</Button>
+              ) : (
+                <Link href="/login">Login</Link>
+              )}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

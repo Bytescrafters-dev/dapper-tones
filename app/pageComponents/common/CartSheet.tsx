@@ -15,6 +15,7 @@ import {
   useRemoveCartItem,
   useUpdateCartQuantity,
 } from "@/app/hooks/useCart";
+import Link from "next/link";
 
 //configure store
 const STORE_SLUG = "default";
@@ -140,7 +141,9 @@ export default function CartSheet({ open, onOpenChange }: CartSheetProps) {
               <span>Total</span>
               <span>${total.toFixed(2)}</span>
             </div>
-            <Button className="w-full">Checkout</Button>
+            <Link type="Button" href="/checkout" className="w-full">
+              Checkout
+            </Link>
           </SheetFooter>
         )}
       </SheetContent>

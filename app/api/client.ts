@@ -1,3 +1,4 @@
+import { env } from "@/lib/env";
 const API_BASE_URL = "http://localhost:8000";
 
 export class ApiError extends Error {
@@ -24,4 +25,32 @@ export async function apiClient<T>(
   }
 
   return response.json();
+}
+
+export async function serverApiClient(
+  endpoint: string,
+  options?: RequestInit & { token?: string | null; forwardCookies?: string },
+): Promise<{ data: unknown; setCookieHeader: string | null }> {
+  const { token, forwardCookies, ...fetchOptions } = options ?? {};
+
+  const headers: HeadersInit = {
+    "Content-Type": "application/json",
+    ...(fetchOptions.headers ?? {}),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(forwardCookies ? { Cookie: forwardCookies } : {}),
+  };
+
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    ...fetchOptions,
+    headers,
+  });
+
+  if (!response.ok) {
+    throw new ApiError(response.status, `API Error: ${response.statusText}`);
+  }
+
+  const data = await response.json();
+  const setCookieHeader = response.headers.get("set-cookie");
+
+  return { data, setCookieHeader };
 }
