@@ -10,7 +10,7 @@ export const POST = async (req: Request) => {
 
   try {
     const res = await fetch(
-      `${env.BACKEND_URL}/auth/store/${storeSlug}/login`,
+      `${env.NEXT_PUBLIC_BACKEND_URL}/auth/store/${storeSlug}/login`,
       {
         method: "POST",
         headers: {
@@ -20,8 +20,6 @@ export const POST = async (req: Request) => {
         body: JSON.stringify({ email, password }),
       },
     );
-
-    console.log(res);
 
     if (!res.ok) {
       return NextResponse.json(

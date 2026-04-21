@@ -24,8 +24,8 @@ const Footer = () => (
           <div className="mb-5 flex flex-col items-center md:items-start">
             <p className="mb-2 text-xl">Contact Us</p>
             <div className="flex flex-col items-center md:items-start text-sm">
-              <div>+1 226 998 5156</div>
-              <div>diamondtech360@gmail.com</div>
+              <div>+94 766 730 520</div>
+              <div>dappertonesclothing@gmail.com</div>
             </div>
           </div>
           <div className="flex flex-col items-center md:items-start md:mb-5">

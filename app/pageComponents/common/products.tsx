@@ -4,16 +4,22 @@ import React, { useState } from "react";
 import CategorySelector from "../sub/CategorySelector";
 import ProductCard from "../sub/ProductCard";
 import { useProducts } from "../../hooks/useProducts";
+import { env } from "@/lib/env";
+import { useCategories } from "@/app/hooks/useCategories";
 
-const categories = ["All", "Men", "Women", "Oversized", "Regular"];
+//const categories = ["All", "Men", "Women", "Oversized", "Regular"];
+const STORE_SLUG = env.STORE_SLUG;
 
 const Products = () => {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [currentPage, setCurrentPage] = useState(1);
-  const { data, isLoading, error } = useProducts(
-    "cmnmng619000047yi2sc6n93h",
-    currentPage,
-  );
+  const { data, isLoading, error } = useProducts(STORE_SLUG, currentPage);
+  const { data: categories, error: categoryError } = useCategories(STORE_SLUG);
+
+  const displayCategories =
+    categories && categories.data && categories.data.length > 0
+      ? categories.data.map((category) => category.name)
+      : [];
 
   if (isLoading) {
     return (
@@ -34,21 +40,27 @@ const Products = () => {
   const products = data?.data || [];
   const totalPages = Math.ceil((data?.total || 0) / (data?.limit || 10));
 
-  //configure store
-
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mb-8">
-        <CategorySelector
-          categories={categories}
-          selectedCategory={selectedCategory}
-          onCategoryChange={setSelectedCategory}
-        />
+        {categoryError ? (
+          <div className="text-center text-red-500">Error loading products</div>
+        ) : (
+          <CategorySelector
+            categories={["All", ...displayCategories]}
+            selectedCategory={selectedCategory}
+            onCategoryChange={setSelectedCategory}
+          />
+        )}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {products.map((product) => (
-          <ProductCard key={product.id} product={product} storeSlug="default" />
+          <ProductCard
+            key={product.id}
+            product={product}
+            storeSlug={STORE_SLUG}
+          />
         ))}
       </div>
 

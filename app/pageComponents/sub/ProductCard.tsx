@@ -26,7 +26,6 @@ const ProductCard: React.FC<ProductCardProps> = ({
     e.preventDefault();
     e.stopPropagation();
     // TODO: Implement add to cart functionality
-    console.log("Add to cart:", product.id);
   };
 
   return (

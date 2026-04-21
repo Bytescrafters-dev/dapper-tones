@@ -1,5 +1,5 @@
 import { env } from "@/lib/env";
-const API_BASE_URL = "http://localhost:8000";
+const API_BASE_URL = env.NEXT_PUBLIC_BACKEND_URL;
 
 export class ApiError extends Error {
   constructor(
@@ -33,8 +33,9 @@ export async function serverApiClient(
 ): Promise<{ data: unknown; setCookieHeader: string | null }> {
   const { token, forwardCookies, ...fetchOptions } = options ?? {};
 
+  const isFormData = fetchOptions.body instanceof FormData;
   const headers: HeadersInit = {
-    "Content-Type": "application/json",
+    ...(isFormData ? {} : { "Content-Type": "application/json" }),
     ...(fetchOptions.headers ?? {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(forwardCookies ? { Cookie: forwardCookies } : {}),
@@ -49,7 +50,8 @@ export async function serverApiClient(
     throw new ApiError(response.status, `API Error: ${response.statusText}`);
   }
 
-  const data = await response.json();
+  const text = await response.text();
+  const data = text ? JSON.parse(text) : null;
   const setCookieHeader = response.headers.get("set-cookie");
 
   return { data, setCookieHeader };

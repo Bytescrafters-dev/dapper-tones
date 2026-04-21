@@ -16,10 +16,9 @@ import {
   useUpdateCartQuantity,
 } from "@/app/hooks/useCart";
 import Link from "next/link";
+import { env } from "@/lib/env";
 
-//configure store
-const STORE_SLUG = "default";
-
+const STORE_SLUG = env.STORE_SLUG;
 interface CartSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -139,11 +138,15 @@ export default function CartSheet({ open, onOpenChange }: CartSheetProps) {
           <SheetFooter className="flex-col gap-3 border-t pt-4">
             <div className="flex justify-between text-sm font-medium">
               <span>Total</span>
-              <span>${total.toFixed(2)}</span>
+              <span>${(total / 100).toFixed(2)}</span>
             </div>
-            <Link type="Button" href="/checkout" className="w-full">
-              Checkout
-            </Link>
+            <Button
+              asChild
+              className="w-full"
+              onClick={() => onOpenChange(false)}
+            >
+              <Link href="/checkout">Checkout</Link>
+            </Button>
           </SheetFooter>
         )}
       </SheetContent>

@@ -1,0 +1,306 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Loader2Icon, Pencil } from "lucide-react";
+import { AvatarUploader } from "@/app/pageComponents/common/AvatarUploader";
+import { UserStatus } from "@/app/types/common";
+import { Separator } from "@/components/ui/separator";
+import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { useProfile } from "@/app/hooks/useProfile";
+import { AddressBook } from "@/app/pageComponents/account/AddressBook";
+
+const initials = (firstName: string, lastName: string) => {
+  return `${firstName.charAt(0).toUpperCase()}${lastName
+    .charAt(0)
+    .toUpperCase()}`;
+};
+
+const fullName = (firstName: string, lastName: string) => {
+  return `${firstName} ${lastName}`.trim();
+};
+
+const getStatus = (status: UserStatus | null) => {
+  console.log(status);
+  switch (status) {
+    case UserStatus.ACTIVE:
+      return (
+        <span className="text-muted-foreground truncate text-sm">Active</span>
+      );
+    case UserStatus.INACTIVE:
+      return (
+        <span className="text-muted-foreground truncate text-sm">Inactive</span>
+      );
+    default:
+      return (
+        <span className="text-muted-foreground truncate text-sm">
+          Unresolved
+        </span>
+      );
+  }
+};
+
+const schema = z.object({
+  firstName: z.string(),
+  lastName: z.string(),
+  phone: z.string(),
+});
+type Form = z.infer<typeof schema>;
+
+export default function AccountPage() {
+  const [openAvatarDialog, setOpenAvatarDialog] = useState<boolean>(false);
+  const [edit, setEdit] = useState<boolean>(false);
+  const {
+    profile,
+    profileLoading,
+    profileError,
+    refetchProfile,
+    updateProfile,
+    updatingProfile,
+    updateProfileError,
+    uploadAvatar,
+    uploadingAvatar,
+    uploadAvatarError,
+  } = useProfile();
+  const { register, handleSubmit, reset } = useForm<Form>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      firstName: "",
+      lastName: "",
+      phone: "",
+    },
+  });
+
+  useEffect(() => {
+    if (profile) {
+      reset({
+        firstName: profile.firstName ?? "",
+        lastName: profile.lastName ?? "",
+        phone: profile.phone ?? "",
+      });
+    }
+  }, [profile, reset]);
+
+  const onSubmit = async (values: Form) => {
+    const { firstName, lastName, phone } = values;
+    try {
+      await updateProfile({ firstName, lastName, phone });
+      toast.success("Profile updated successfully!");
+      setEdit(false);
+    } catch {
+      toast.error("Failed to update profile!");
+    }
+  };
+
+  const onUploaded = async () => {
+    await refetchProfile();
+    toast.success("Profile avatar updated!");
+  };
+
+  useEffect(() => {
+    if (profileError) toast.error(profileError);
+
+    if (updateProfileError) toast.error(updateProfileError);
+  }, [profileError, updateProfileError]);
+
+  return (
+    <div className="p-4 md:p-8">
+      <div className="flex items-end justify-between mb-4">
+        <h1 className="text-2xl font-semibold">My Profile</h1>
+      </div>
+
+      <Card className="overflow-hidden">
+        <CardHeader className="flex flex-row items-center gap-4">
+          {profileLoading && !profile ? (
+            <Skeleton className="h-20 w-full rounded-xl" />
+          ) : (
+            <>
+              <div className="relative">
+                <Avatar className="h-16 w-16">
+                  {/* Placeholder image for now; replace src when upload API is ready */}
+                  <AvatarImage
+                    src={profile?.avatar || ""}
+                    alt={
+                      fullName(
+                        profile?.firstName ?? "",
+                        profile?.lastName ?? "",
+                      ) || profile?.email
+                    }
+                  />
+                  <AvatarFallback className="text-lg">
+                    {initials(
+                      profile?.firstName ?? "",
+                      profile?.lastName ?? "",
+                    )}
+                  </AvatarFallback>
+                </Avatar>
+                <button
+                  type="button"
+                  onClick={() => setOpenAvatarDialog(true)}
+                  className="absolute bottom-0 right-0 bg-background border rounded-full p-1 shadow-sm hover:bg-muted transition"
+                >
+                  <Pencil className="h-2.5 w-2.5 text-muted-foreground" />
+                </button>
+                <AvatarUploader
+                  open={openAvatarDialog}
+                  onOpenChange={setOpenAvatarDialog}
+                  onUploaded={onUploaded}
+                  uploadAvatar={uploadAvatar}
+                  loadingAvatar={uploadingAvatar}
+                  error={uploadAvatarError}
+                />
+              </div>
+              <div className="grid flex-1 text-left leading-tight">
+                <CardTitle>
+                  {fullName(
+                    profile?.firstName ?? "",
+                    profile?.lastName ?? "",
+                  ) || "Unnamed User"}
+                </CardTitle>
+                <span className="text-muted-foreground truncate text-sm">
+                  {profile?.email}
+                </span>
+                {getStatus(profile?.status ?? null)}
+              </div>
+            </>
+          )}
+        </CardHeader>
+
+        <Separator />
+
+        <CardContent className="grid gap-6 p-6">
+          {profileLoading && !profile ? (
+            <Skeleton className="h-48 w-full rounded-xl" />
+          ) : edit ? (
+            <form onSubmit={handleSubmit(onSubmit)}>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid gap-1">
+                  <Label
+                    htmlFor="firstName"
+                    className="text-xs uppercase text-muted-foreground mb-1"
+                  >
+                    First Name
+                  </Label>
+                  <Input
+                    id="firstName"
+                    type="text"
+                    placeholder="firstName"
+                    {...register("firstName")}
+                  />
+                </div>
+                <div className="grid gap-1">
+                  <Label
+                    htmlFor="lastName"
+                    className="text-xs uppercase text-muted-foreground mb-1"
+                  >
+                    Last Name
+                  </Label>
+                  <Input
+                    id="lastName"
+                    type="text"
+                    placeholder="lastName"
+                    {...register("lastName")}
+                  />
+                </div>
+                <div className="grid gap-1">
+                  <span className="text-xs uppercase text-muted-foreground">
+                    Email
+                  </span>
+                  <span className="text-sm">{profile?.email}</span>
+                </div>
+                <div className="grid gap-1">
+                  <Label
+                    htmlFor="phone"
+                    className="text-xs uppercase text-muted-foreground mb-1"
+                  >
+                    Phone
+                  </Label>
+                  <Input
+                    id="phone"
+                    type="text"
+                    placeholder="phone"
+                    {...register("phone")}
+                  />
+                </div>
+                <div className="grid gap-1">
+                  <span className="text-xs uppercase text-muted-foreground">
+                    Status
+                  </span>
+                  <span className="text-sm">{profile?.status || "—"}</span>
+                </div>
+              </div>
+
+              <div className="flex gap-2 mt-4">
+                <Button type="submit" disabled={updatingProfile}>
+                  {updatingProfile ? (
+                    <>
+                      <Loader2Icon className="animate-spin" />
+                      Please wait
+                    </>
+                  ) : (
+                    "Update Profile"
+                  )}
+                </Button>
+                <Button variant="outline" onClick={() => setEdit(false)}>
+                  Cancel
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid gap-1">
+                  <span className="text-xs uppercase text-muted-foreground">
+                    First name
+                  </span>
+                  <span className="text-sm">{profile?.firstName || "—"}</span>
+                </div>
+                <div className="grid gap-1">
+                  <span className="text-xs uppercase text-muted-foreground">
+                    Last name
+                  </span>
+                  <span className="text-sm">{profile?.lastName || "—"}</span>
+                </div>
+                <div className="grid gap-1">
+                  <span className="text-xs uppercase text-muted-foreground">
+                    Email
+                  </span>
+                  <span className="text-sm">{profile?.email}</span>
+                </div>
+                <div className="grid gap-1">
+                  <span className="text-xs uppercase text-muted-foreground">
+                    Phone
+                  </span>
+                  <span className="text-sm">{profile?.phone || "—"}</span>
+                </div>
+                <div className="grid gap-1">
+                  <span className="text-xs uppercase text-muted-foreground">
+                    Status
+                  </span>
+                  <span className="text-sm">{profile?.status || "—"}</span>
+                </div>
+              </div>
+
+              {/* Future: “Edit profile” + “Change password” actions */}
+              <div className="flex gap-2">
+                <Button onClick={() => setEdit(true)}>Edit Profile</Button>
+                <Button variant="outline">Change Password</Button>
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
+      <div className="mt-6">
+        <AddressBook />
+      </div>
+    </div>
+  );
+}

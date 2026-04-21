@@ -1,10 +1,12 @@
 import { useCallback, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 
 type LoginInput = { email: string; password: string };
 
 export const useLogin = (storeSlug: string) => {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
 
   const login = useCallback(async (input: LoginInput) => {
     setError(null);
@@ -48,6 +50,9 @@ export const useLogin = (storeSlug: string) => {
           "Failed to logout!";
         throw new Error(msg);
       }
+
+      queryClient.invalidateQueries({ queryKey: ["profile"] });
+      queryClient.invalidateQueries({ queryKey: ["cart"] });
 
       return true;
     } catch (err: any) {

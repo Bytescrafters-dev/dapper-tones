@@ -2,12 +2,12 @@ import { apiClient } from "../client";
 import { ProductsResponse, ProductDetail } from "./types";
 
 export async function getProductsByStore(
-  storeId: string,
+  storeSlug: string,
   page: number = 1,
   limit: number = 12,
 ): Promise<ProductsResponse> {
   return apiClient<ProductsResponse>(
-    `/products/store/${storeId}?page=${page}&limit=${limit}`,
+    `/products/store/${storeSlug}?page=${page}&limit=${limit}`,
   );
 }
 

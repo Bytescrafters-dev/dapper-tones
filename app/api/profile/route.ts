@@ -10,7 +10,30 @@ export const GET = async () => {
   }
 
   try {
-    const { data } = await serverApiClient("/store-users/my-profile");
+    const { data } = await serverApiClient("/store-users/my-profile", {
+      token,
+    });
+    return NextResponse.json(data);
+  } catch (err: any) {
+    return NextResponse.json(
+      { message: err.message },
+      { status: err.status ?? 500 },
+    );
+  }
+};
+
+export const PATCH = async (req: Request) => {
+  const body = await req.json();
+  const incomingCookies = req.headers.get("cookie") ?? "";
+  const token = await getAccessTokenFromCookies();
+
+  try {
+    const { data } = await serverApiClient("/store-users/my-profile", {
+      method: "PATCH",
+      body: JSON.stringify(body),
+      token,
+      forwardCookies: incomingCookies,
+    });
     return NextResponse.json(data);
   } catch (err: any) {
     return NextResponse.json(

@@ -19,6 +19,7 @@ export const GET = async (req: Request) => {
       `/cart?storeSlug=${storeSlug}`,
       { token, forwardCookies: incomingCookies },
     );
+
     return withSetCookie(
       NextResponse.json(data as CartResponse),
       setCookieHeader,

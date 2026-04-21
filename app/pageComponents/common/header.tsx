@@ -12,25 +12,62 @@ import { useGetCart } from "@/app/hooks/useCart";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useLogin } from "@/app/hooks/auth/useLogin";
-import { Button } from "@/components/ui/button";
 import { useProfile } from "@/app/hooks/useProfile";
+import { env } from "@/lib/env";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  IconLogin,
+  IconLogout,
+  IconNotification,
+  IconSettings,
+  IconUserCircle,
+} from "@tabler/icons-react";
 
-//configure store
-const STORE_SLUG = "default";
+const STORE_SLUG = env.STORE_SLUG;
+
+const getDisplayName = (
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+) => {
+  const composed = `${firstName ?? ""} ${lastName ?? ""}`.trim();
+  return composed || email || "Guest user";
+};
+
+const getInitials = (name: string) => {
+  const initials = name
+    .split(" ")
+    .filter(Boolean)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("")
+    .slice(0, 2);
+  return initials || "NA";
+};
 
 const Header = () => {
-  const pathname = usePathname();
-  const { logout } = useLogin("default");
-  const { data: profile, isLoading, isError } = useProfile();
+  const { logout, loading: logoutLoading } = useLogin(STORE_SLUG);
+  const { profile, profileLoading } = useProfile();
   const [cartOpen, setCartOpen] = useState(false);
   const { data } = useGetCart(STORE_SLUG);
   const count = data?.items.length ?? 0;
 
-  console.log("Profile", profile);
+  const displayName = getDisplayName(
+    profile?.firstName,
+    profile?.lastName,
+    profile?.email,
+  );
+  const email = profile?.email ?? "—";
+  const avatarSrc = profile?.avatar || "/avatars/shadcn.jpg";
+  const initials = getInitials(displayName);
+
+  const isLoggedInUser = !profileLoading && !!profile;
 
   return (
     <div
@@ -79,17 +116,82 @@ const Header = () => {
               <IoPersonCircleOutline size={28} />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem asChild>
-              <Link href="/account">Account</Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              {profile ? (
-                <Button onClick={logout}>Logout</Button>
-              ) : (
-                <Link href="/login">Login</Link>
-              )}
-            </DropdownMenuItem>
+          <DropdownMenuContent
+            className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+            align="end"
+          >
+            {isLoggedInUser ? (
+              <>
+                <DropdownMenuLabel className="p-0 font-normal">
+                  <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+                    <Avatar className="h-8 w-8 rounded-lg">
+                      <AvatarImage src={avatarSrc} alt={displayName} />
+                      <AvatarFallback className="rounded-lg">
+                        {initials}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="grid flex-1 text-left text-sm leading-tight">
+                      <span className="truncate font-medium">
+                        {displayName}
+                      </span>
+                      <span className="text-muted-foreground truncate text-xs">
+                        {email}
+                      </span>
+                    </div>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  <DropdownMenuItem asChild>
+                    <a href={"/account"} className="flex items-center gap-2">
+                      <IconUserCircle />
+                      Account
+                    </a>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <a href={"/"} className="flex items-center gap-2">
+                      <IconSettings />
+                      Settings
+                    </a>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem disabled>
+                    <IconNotification />
+                    Notifications
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+              </>
+            ) : (
+              <>
+                <DropdownMenuLabel className="p-0 font-normal">
+                  <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+                    <IoPersonCircleOutline size={40} />
+                    <div className="grid flex-1 text-left text-sm leading-tight">
+                      <span className="truncate font-medium">
+                        {displayName}
+                      </span>
+                      <span className="text-muted-foreground truncate text-xs">
+                        Not logged in
+                      </span>
+                    </div>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+              </>
+            )}
+            {isLoggedInUser ? (
+              <DropdownMenuItem onClick={logout} disabled={logoutLoading}>
+                <IconLogout />
+                Log out
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem>
+                <a href={"/login"} className="flex items-center gap-2 w-full">
+                  <IconLogin />
+                  Log in
+                </a>
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
